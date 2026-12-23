@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>xINvo EAX Silver Mixer</title>
+  <style>
+    :root {
+      --silver: linear-gradient(145deg, #e5e8ee 0%, #c7cdd7 48%, #9fa7b4 100%);
+      --inner: rgba(255, 255, 255, 0.36);
+      --ink: #171a21;
+      --blue: #007aff;
+      --green: #1f9d55;
+      --red: #d63638;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #202533, #0c0e12);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+    .watermark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      font-size: 18vw;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      white-space: nowrap;
+    }
+    .wrap { width: 100%; max-width: 500px; position: relative; z-index: 1; }
+    .card {
+      background: var(--silver);
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 34px rgba(0,0,0,.5), inset 0 2px 3px rgba(255,255,255,.85);
+      border: 1px solid rgba(255,255,255,.65);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(0,0,0,.14);
+    }
+    .top h1 { margin: 0; font-size: 19px; font-weight: 900; }
+    .badge { background: #171a21; color: #4ade80; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .box {
+      background: var(--inner);
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .box-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .file-btn {
+      flex: 1;
+      min-width: 120px;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .b-white { background: #fff; color: #111; }
+    .b-blue { background: var(--blue); color: #fff; }
+    .b-green { background: var(--green); color: #fff; }
+    .b-red { background: var(--red); color: #fff; }
+    input[type="file"] { display: none; }
+    select, input[type="range"] { width: 100%; }
+    select {
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,.22);
+      background: rgba(255,255,255,.88);
+      color: var(--ink);
+      font-weight: 700;
+    }
+    input[type="range"] { accent-color: #171a21; cursor: pointer; }
+    .lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin: 8px 0 3px; }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 8px; cursor: pointer; }
+    .footer {
+      text-align: center;
+      background: #171a21;
+      color: #4ade80;
+      padding: 9px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark">xINvo</div>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <h1>xINvo EAX SILVER</h1>
+        <span class="badge" id="statusBadge">جاهز</span>
+      </div>
+
+      <!-- الملفات والأغاني + المايك -->
+      <div class="box">
+        <div class="box-title"><span>الملفات والأغاني + المايك</span><span id="fileName">لم يُختر ملف</span></div>
+        <div class="row">
+          <label for="audioFile" class="file-btn b-white">اختيار أغنية / ملف</label>
+          <input type="file" id="audioFile" accept="audio/*" />
+          <button id="playBtn" class="b-blue">تشغيل بالمؤثرات</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button id="micBtn" class="b-green">المايك المباشر</button>
+          <button id="stopBtn" class="b-red">إيقاف</button>
+        </div>
+      </div>
+
+      <!-- البلوتوث -->
+      <div class="box">
+        <label class="chk" style="margin:0; justify-content:space-between;">
+          <span>توجيه البلوتوث (A2DP)</span>
+          <input type="checkbox" id="btRoute" checked />
+        </label>
+      </div>
+
+      <!-- قائمة EAX + نوع الصدى + Effects Amount -->
+      <div class="box">
+        <div class="box-title"><span>EAX Console — نوع الصدى</span><span id="eaxActive">Haunted Cavern</span></div>
+        <label class="chk">
+          <input type="checkbox" id="eaxEnable" checked />
+          <span>Enable Audio Effects</span>
+        </label>
+        <select id="eaxPreset" size="7">
+          <option value="silver_echo">Silver Card Echo (صدى تفلة كرت فضي)</option>
+          <option value="haunted_cavern" selected>Haunted Cavern</option>
+          <option value="cathedral">Cathedral</option>
+          <option value="chapel">Chapel</option>
+          <option value="church">Church</option>
+          <option value="concert_hall">Concert Hall</option>
+          <option value="garage">Garage</option>
+        </select>
+        <div class="lbl"><span>Effects Amount</span><span id="eaxAmtVal">65</span></div>
+        <input type="range" id="eaxAmount" min="0" max="100" step="1" value="65" />
+      </div>
+
+      <!-- تفلة الكرت الفضي + صدى التفلة + أقوى مضخم -->
+      <div class="box">
+        <div class="box-title"><span>تفلة الكرت الفضي + أقوى مضخم</span><span id="clipVal">75%</span></div>
+        <label class="chk">
+          <input type="checkbox" id="clipEnable" checked />
+          <span>تفعيل التفلة (Silver Clip)</span>
+        </label>
+        <div class="lbl"><span>قوة التفلة (Drive)</span><span id="clipDriveVal">75%</span></div>
+        <input type="range" id="clipDrive" min="0" max="1" step="0.01" value="0.75" />
+        <div class="lbl"><span>صدى التفلة (Silver Echo Mix)</span><span id="silverEchoVal">55%</span></div>
+        <input type="range" id="silverEchoMix" min="0" max="1" step="0.01" value="0.55" />
+        <div class="lbl"><span>أقوى مضخم (Ultra Boost)</span><span id="boostVal">1.80x</span></div>
+        <input type="range" id="ultraBoost" min="1" max="3" step="0.05" value="1.80" />
+      </div>
+
+      <!-- قائمة صوت ولد صغير ووحش كبير -->
+      <div class="box">
+        <div class="box-title"><span>تغيير الصوت (Voice FX)</span><span id="morphVal">عادي</span></div>
+        <select id="voiceMorph">
+          <option value="off" selected>عادي (Normal)</option>
+          <option value="kid">صوت ولد صغير (Kid)</option>
+          <option value="monster">صوت وحش كبير (Big Monster)</option>
+        </select>
+        <div class="lbl"><span>قوة التغيير</span><span id="morphAmtVal">75%</span></div>
+        <input type="range" id="morphAmt" min="0" max="1" step="0.01" value="0.75" />
+      </div>
+
+      <div id="btFooter" class="footer">BLUETOOTH A2DP</div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      silver_echo:   { name: "Silver Card Echo", dur: 3.6, decay: 1.75, delay: 0.24, fb: 0.56, echo: 0.78, rev: 0.80, freq: 2150 },
+      haunted_cavern:{ name: "Haunted Cavern",   dur: 4.4, decay: 1.55, delay: 0.26, fb: 0.56, echo: 0.60, rev: 0.90, freq: 1950 },
+      cathedral:     { name: "Cathedral",        dur: 4.8, decay: 1.45, delay: 0.28, fb: 0.52, echo: 0.45, rev: 0.85, freq: 2400 },
+      chapel:        { name: "Chapel",           dur: 2.6, decay: 2.10, delay: 0.18, fb: 0.34, echo: 0.35, rev: 0.55, freq: 3000 },
+      church:        { name: "Church",           dur: 3.8, decay: 1.70, delay: 0.24, fb: 0.44, echo: 0.42, rev: 0.72, freq: 2600 },
+      concert_hall:  { name: "Concert Hall",     dur: 3.2, decay: 1.90, delay: 0.20, fb: 0.36, echo: 0.32, rev: 0.65, freq: 3600 },
+      garage:        { name: "Garage",           dur: 1.4, decay: 2.80, delay: 0.11, fb: 0.28, echo: 0.30, rev: 0.38, freq: 2100 }
+    };
+
+    let audioCtx, sourceIn, morphHp, morphLow, morphPeak, growlGain, growlOsc;
+    let dryGain, delayNode, fbGain, echoFilter, echoWet, convolver, revWet;
+    let silverDelay, silverFb, silverWet, clipShaper, boostGain, masterGain;
+    let currentSource = null, micStream = null, audioBuffer = null, lastPresetKey = "";
+
+    const $ = (id) => document.getElementById(id);
+    const btRoute = $("btRoute"), btFooter = $("btFooter"), statusBadge = $("statusBadge");
+
+    function createImpulse(ctx, duration, decay) {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * duration));
+      const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let prev = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / len;
+          const w = Math.random() * 2 - 1;
+          prev = prev * 0.62 + w * 0.38;
+          d[i] = prev * Math.pow(1 - t, decay);
+        }
+      }
+      return buf;
+    }
+
+    function makeSilverClipCurve(amount) {
+      const n = 44100, curve = new Float32Array(n);
+      const drive = 1 + amount * 24;
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = Math.max(-0.5, Math.min(0.5, Math.tanh(x * drive)));
+      }
+      return curve;
+    }
+
+    function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      // 1. مرحلة الصوت وتغيير النبرة (قبل الصدى والتفلة)
+      sourceIn = audioCtx.createGain();
+      morphHp = audioCtx.createBiquadFilter();
+      morphLow = audioCtx.createBiquadFilter();
+      morphLow.type = "lowshelf";
+      morphPeak = audioCtx.createBiquadFilter();
+      morphPeak.type = "peaking";
+
+      // لمسة وحش خفيفة بدون لمس منحنى التفلة
+      growlGain = audioCtx.createGain();
+      growlGain.gain.value = 0;
+      growlOsc = audioCtx.createOscillator();
+      growlOsc.type = "sawtooth";
+      growlOsc.frequency.value = 42;
+      growlOsc.connect(growlGain.gain);
+      growlOsc.start();
+
+      // 2. EAX Echo + Reverb
+      dryGain = audioCtx.createGain();
+      delayNode = audioCtx.createDelay(1.0);
+      fbGain = audioCtx.createGain();
+      echoFilter = audioCtx.createBiquadFilter();
+      echoFilter.type = "bandpass";
+      echoFilter.Q.value = 0.75;
+      echoWet = audioCtx.createGain();
+
+      convolver = audioCtx.createConvolver();
+      convolver.buffer = createImpulse(audioCtx, 4.4, 1.55);
+      revWet = audioCtx.createGain();
+
+      // 3. صدى التفلة للكرت الفضي
+      silverDelay = audioCtx.createDelay(1.0);
+      silverDelay.delayTime.value = 0.16;
+      silverFb = audioCtx.createGain();
+      silverFb.gain.value = 0.42;
+      silverWet = audioCtx.createGain();
+
+      // 4. تفلة الكرت الفضي + أقوى مضخم + البلوتوث
+      clipShaper = audioCtx.createWaveShaper();
+      clipShaper.oversample = "4x";
+      boostGain = audioCtx.createGain();
+      masterGain = audioCtx.createGain();
+
+      sourceIn.connect(morphHp);
+      morphHp.connect(morphLow);
+      morphLow.connect(morphPeak);
+
+      const voiceBus = audioCtx.createGain();
+      morphPeak.connect(voiceBus);
+      morphPeak.connect(growlGain);
+      growlGain.connect(voiceBus);
+
+      // توزيع EAX
+      voiceBus.connect(dryGain);
+      voiceBus.connect(delayNode);
+      voiceBus.connect(convolver);
+
+      delayNode.connect(echoFilter);
+      echoFilter.connect(fbGain);
+      fbGain.connect(delayNode);
+      echoFilter.connect(echoWet);
+
+      convolver.connect(revWet);
+
+      const mixBus = audioCtx.createGain();
+      dryGain.connect(mixBus);
+      echoWet.connect(mixBus);
+      revWet.connect(mixBus);
+
+      // صدى التفلة
+      mixBus.connect(silverDelay);
+      silverDelay.connect(silverFb);
+      silverFb.connect(silverDelay);
+      silverDelay.connect(silverWet);
+
+      const preClipBus = audioCtx.createGain();
+      mixBus.connect(preClipBus);
+      silverWet.connect(preClipBus);
+
+      preClipBus.connect(clipShaper);
+      clipShaper.connect(boostGain);
+      boostGain.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      updateAudioParams();
+    }
+
+    function updateAudioParams() {
+      const pKey = $("eaxPreset").value;
+      const preset = PRESETS[pKey] || PRESETS.haunted_cavern;
+      const enabled = $("eaxEnable").checked;
+      const amt = Number($("eaxAmount").value) / 100;
+
+      const clipOn = $("clipEnable").checked;
+      const clipDrive = Number($("clipDrive").value);
+      const silverEchoMix = Number($("silverEchoMix").value);
+      const boostVal = Number($("ultraBoost").value);
+
+      const morphMode = $("voiceMorph").value;
+      const morphAmt = Number($("morphAmt").value);
+
+      $("eaxActive").textContent = preset.name;
+      $("eaxAmtVal").textContent = String($("eaxAmount").value);
+      $("clipVal").textContent = clipOn ? Math.round(clipDrive * 100) + "%" : "OFF";
+      $("clipDriveVal").textContent = Math.round(clipDrive * 100) + "%";
+      $("silverEchoVal").textContent = Math.round(silverEchoMix * 100) + "%";
+      $("boostVal").textContent = boostVal.toFixed(2) + "x";
+      $("morphVal").textContent = morphMode === "kid" ? "ولد صغير" : morphMode === "monster" ? "وحش كبير" : "عادي";
+      $("morphAmtVal").textContent = Math.round(morphAmt * 100) + "%";
+
+      btFooter.textContent = btRoute.checked ? "BLUETOOTH A2DP" : "MUTED";
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      masterGain.gain.setTargetAtTime(btRoute.checked ? 1.25 : 0, now, 0.02);
+
+      if (!enabled) {
+        echoWet.gain.setTargetAtTime(0, now, 0.02);
+        revWet.gain.setTargetAtTime(0, now, 0.02);
+        fbGain.gain.setTargetAtTime(0, now, 0.02);
+      } else {
+        if (lastPresetKey !== pKey) {
+          convolver.buffer = createImpulse(audioCtx, preset.dur, preset.decay);
+          lastPresetKey = pKey;
+        }
+        delayNode.delayTime.setTargetAtTime(preset.delay, now, 0.03);
+        echoFilter.frequency.setTargetAtTime(preset.freq, now, 0.03);
+        fbGain.gain.setTargetAtTime(amt === 0 ? 0 : preset.fb * Math.max(0.15, amt), now, 0.03);
+        echoWet.gain.setTargetAtTime(preset.echo * amt, now, 0.03);
+        revWet.gain.setTargetAtTime(preset.rev * amt, now, 0.03);
+      }
+
+      silverWet.gain.setTargetAtTime(clipOn ? silverEchoMix : 0, now, 0.03);
+      clipShaper.curve = (clipOn && clipDrive > 0) ? makeSilverClipCurve(clipDrive) : null;
+      boostGain.gain.setTargetAtTime(boostVal * (clipOn ? 1.2 : 1.0), now, 0.02);
+
+      if (morphMode === "kid" && morphAmt > 0) {
+        morphHp.type = "highpass";
+        morphHp.frequency.setTargetAtTime(280 + morphAmt * 200, now, 0.03);
+        morphLow.frequency.setTargetAtTime(220, now, 0.03);
+        morphLow.gain.setTargetAtTime(-8 * morphAmt, now, 0.03);
+        morphPeak.frequency.setTargetAtTime(2800 + morphAmt * 1000, now, 0.03);
+        morphPeak.Q.setTargetAtTime(1.4, now, 0.03);
+        morphPeak.gain.setTargetAtTime(7 * morphAmt, now, 0.03);
+        growlGain.gain.setTargetAtTime(0, now, 0.03);
+      } else if (morphMode === "monster" && morphAmt > 0) {
+        morphHp.type = "highpass";
+        morphHp.frequency.setTargetAtTime(50, now, 0.03);
+        morphLow.frequency.setTargetAtTime(150, now, 0.03);
+        morphLow.gain.setTargetAtTime(13 * morphAmt, now, 0.03);
+        morphPeak.frequency.setTargetAtTime(620, now, 0.03);
+        morphPeak.Q.setTargetAtTime(1.8, now, 0.03);
+        morphPeak.gain.setTargetAtTime(-6 * morphAmt, now, 0.03);
+        growlGain.gain.setTargetAtTime(0.35 * morphAmt, now, 0.03);
+      } else {
+        morphHp.type = "allpass";
+        morphLow.gain.setTargetAtTime(0, now, 0.03);
+        morphPeak.gain.setTargetAtTime(0, now, 0.03);
+        growlGain.gain.setTargetAtTime(0, now, 0.03);
+      }
+    }
+
+    function stopAll() {
+      if (currentSource) {
+        try { currentSource.stop(); } catch (e) {}
+        try { currentSource.disconnect(); } catch (e) {}
+        currentSource = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      statusBadge.textContent = "متوقف";
+    }
+
+    $("audioFile").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      initAudio();
+      $("fileName").textContent = f.name;
+      statusBadge.textContent = "جاري التحميل...";
+      audioBuffer = await audioCtx.decodeAudioData(await f.arrayBuffer());
+      statusBadge.textContent = "الملف جاهز";
+    });
+
+    $("playBtn").addEventListener("click", async () => {
+      initAudio();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      if (!audioBuffer) { statusBadge.textContent = "اختر ملف أولاً"; return; }
+      stopAll();
+      const src = audioCtx.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(sourceIn);
+      src.start(0);
+      currentSource = src;
+      updateAudioParams();
+      statusBadge.textContent = "يعمل (ملف)";
+    });
+
+    $("micBtn").addEventListener("click", async () => {
+      initAudio();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      stopAll();
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const micSrc = audioCtx.createMediaStreamSource(micStream);
+        micSrc.connect(sourceIn);
+        currentSource = micSrc;
+        updateAudioParams();
+        statusBadge.textContent = "المايك شغال";
+      } catch (e) {
+        statusBadge.textContent = "تم رفض المايك";
+      }
+    });
+
+    $("stopBtn").addEventListener("click", stopAll);
+
+    [
+      "btRoute","eaxEnable","eaxPreset","eaxAmount",
+      "clipEnable","clipDrive","silverEchoMix","ultraBoost",
+      "voiceMorph","morphAmt"
+    ].forEach(id => {
+      $(id).addEventListener("input", updateAudioParams);
+      $(id).addEventListener("change", updateAudioParams);
+    });
+
+    updateAudioParams();
+  </script>
+</body>
+</html>
